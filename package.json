@@ -3,11 +3,11 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "homepage": "https://ashonbaiju.github.io/Padam-",
+  "homepage": "https://alenjoseph005.github.io/streamix1",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "predeploy": "npm run build && copy dist\\index.html dist\\404.html",
+    "predeploy": "npm run build && cp dist/index.html dist/404.html",
     "deploy": "gh-pages -d dist",
     "lint": "eslint .",
     "preview": "vite preview",
