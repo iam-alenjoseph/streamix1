@@ -8,16 +8,16 @@ import { tmdb, formatRating, getTrailerKey } from '../services/tmdb';
 
 // ── All Streaming Servers ─────────────────────────────────────────────────────
 const SERVERS = [
-  { name: 'VidSrc',       label: 'Server 1',  badge: 'HD',  color: '#E50914', url: (id) => `https://vidsrc.to/embed/movie/${id}` },
-  { name: 'VidSrc.me',    label: 'Server 2',  badge: 'FHD', color: '#3b82f6', url: (id) => `https://vidsrc.me/embed/movie?tmdb=${id}` },
-  { name: '2Embed',       label: 'Server 3',  badge: 'HD',  color: '#8b5cf6', url: (id) => `https://2embed.org/embed/movie/${id}` },
-  { name: 'EmbedSu',      label: 'Server 4',  badge: 'HD',  color: '#10b981', url: (id) => `https://embed.su/embed/movie/${id}` },
-  { name: 'MultiEmbed',   label: 'Server 5',  badge: '4K',  color: '#f59e0b', url: (id) => `https://multiembed.mov/?video_id=${id}&tmdb=1` },
-  { name: 'AutoEmbed',    label: 'Server 6',  badge: 'HD',  color: '#06b6d4', url: (id) => `https://player.autoembed.cc/embed/movie/${id}` },
-  { name: 'VidSrc.xyz',   label: 'Server 7',  badge: 'FHD', color: '#ec4899', url: (id) => `https://vidsrc.xyz/embed/movie?tmdb=${id}` },
-  { name: 'MoviesAPI',    label: 'Server 8',  badge: 'HD',  color: '#84cc16', url: (id) => `https://moviesapi.club/movie/${id}` },
-  { name: 'SmashyStream', label: 'Server 9',  badge: 'FHD', color: '#f97316', url: (id) => `https://player.smashy.stream/movie/${id}` },
-  { name: '2Embed.cc',    label: 'Server 10', badge: 'HD',  color: '#a78bfa', url: (id) => `https://www.2embed.cc/embed/${id}` },
+  { name: 'VidLink',      label: 'Server 1',  badge: '4K',  color: '#E50914', url: (id) => `https://vidlink.pro/movie/${id}` },
+  { name: 'SuperEmbed',   label: 'Server 2',  badge: 'HD',  color: '#3b82f6', url: (id) => `https://multiembed.mov/?video_id=${id}&tmdb=1` },
+  { name: 'VidSrc.to',    label: 'Server 3',  badge: 'HD',  color: '#8b5cf6', url: (id) => `https://vidsrc.to/embed/movie/${id}` },
+  { name: 'VidSrc.me',    label: 'Server 4',  badge: 'FHD', color: '#10b981', url: (id) => `https://vidsrc.me/embed/movie?tmdb=${id}` },
+  { name: 'AutoEmbed',    label: 'Server 5',  badge: 'HD',  color: '#f59e0b', url: (id) => `https://player.autoembed.cc/embed/movie/${id}` },
+  { name: 'Smashy',       label: 'Server 6',  badge: 'FHD', color: '#06b6d4', url: (id) => `https://player.smashy.stream/movie/${id}` },
+  { name: 'MoviesAPI',    label: 'Server 7',  badge: 'HD',  color: '#ec4899', url: (id) => `https://moviesapi.club/movie/${id}` },
+  { name: 'VidSrc.in',    label: 'Server 8',  badge: 'HD',  color: '#84cc16', url: (id) => `https://vidsrc.in/embed/movie/${id}` },
+  { name: 'VidSrc.pm',    label: 'Server 9',  badge: 'FHD', color: '#f97316', url: (id) => `https://vidsrc.pm/embed/movie/${id}` },
+  { name: '2Embed',       label: 'Server 10', badge: 'HD',  color: '#a78bfa', url: (id) => `https://www.2embed.cc/embed/${id}` },
 ];
 
 export default function WatchPage() {
