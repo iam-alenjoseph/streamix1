@@ -1,0 +1,16 @@
+[
+  {
+    "id": "user_1783356561886",
+    "name": "alen joseph",
+    "email": "alenjoseph504@gmail.com",
+    "password": "alen@2005",
+    "role": "user"
+  },
+  {
+    "id": "user_1783356863378",
+    "name": "admin",
+    "email": "admin@streamflix.com",
+    "password": "admin@123",
+    "role": "admin"
+  }
+]

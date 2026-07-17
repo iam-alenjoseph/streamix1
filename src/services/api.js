@@ -1,17 +1,21 @@
 /**
- * API client — connects the React frontend to the PHP backend.
- * Base URL is resolved automatically for both dev (Vite proxy) and XAMPP production.
+ * API client — connects the React frontend to the Express backend.
  */
 
 const API_BASE = '/streamflix/api';
 
 async function apiFetch(endpoint, options = {}) {
   const url = `${API_BASE}${endpoint}`;
+  
+  // Get token from localStorage
+  const token = localStorage.getItem('streamflix_token');
+  const headers = { 'Content-Type': 'application/json', ...options.headers };
+  if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+  }
+
   try {
-    const res = await fetch(url, {
-      headers: { 'Content-Type': 'application/json', ...options.headers },
-      ...options,
-    });
+    const res = await fetch(url, { headers, ...options });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
     return data;
@@ -23,79 +27,54 @@ async function apiFetch(endpoint, options = {}) {
 
 // ── Movies ────────────────────────────────────────────────────────
 export const moviesApi = {
-  /** Fetch all categories with their movies */
   getCategories: () => apiFetch('/movies/categories'),
-
-  /** Fetch a single movie + similar titles */
   getMovie: (id) => apiFetch(`/movies/${id}`),
-
-  /** Fetch all movies, optionally filtered by genre */
   getAll: (genre) => apiFetch(`/movies${genre ? `?genre=${encodeURIComponent(genre)}` : ''}`),
 };
 
 // ── Search ────────────────────────────────────────────────────────
 export const searchApi = {
-  /** Full-text search across title, genre, description, tags */
   search: (query, genre = '') =>
     apiFetch(`/search?q=${encodeURIComponent(query)}&genre=${encodeURIComponent(genre)}`),
 };
 
 // ── Watchlist ─────────────────────────────────────────────────────
 export const watchlistApi = {
-  /** Get the current user's watchlist with full movie details */
   get: () => apiFetch('/watchlist'),
+  add: (movieId) => apiFetch('/watchlist', { method: 'POST', body: JSON.stringify({ movie_id: movieId }) }),
+  remove: (movieId) => apiFetch(`/watchlist/${movieId}`, { method: 'DELETE' }),
+};
 
-  /** Add a movie to the watchlist */
-  add: (movieId) =>
-    apiFetch('/watchlist', {
-      method: 'POST',
-      body: JSON.stringify({ movie_id: movieId }),
-    }),
-
-  /** Remove a movie from the watchlist */
-  remove: (movieId) =>
-    apiFetch(`/watchlist/${movieId}`, { method: 'DELETE' }),
+// ── History ───────────────────────────────────────────────────────
+export const historyApi = {
+  get: () => apiFetch('/history'),
+  add: (movieId) => apiFetch('/history', { method: 'POST', body: JSON.stringify({ movie_id: movieId }) }),
 };
 
 // ── Auth ──────────────────────────────────────────────────────────
 export const authApi = {
-  /** Get the currently logged-in user (session) */
   me: () => apiFetch('/auth/me'),
-
-  /** Login with email + password */
-  login: (email, password) =>
-    apiFetch('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    }),
-
-  /** Register a new account */
-  register: (name, email, password) =>
-    apiFetch('/auth/register', {
-      method: 'POST',
-      body: JSON.stringify({ name, email, password }),
-    }),
-
-  /** Logout */
-  logout: () => apiFetch('/auth/logout', { method: 'POST' }),
+  login: (email, password) => apiFetch('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
+  register: (name, email, password) => apiFetch('/auth/register', { method: 'POST', body: JSON.stringify({ name, email, password }) }),
+  logout: () => {
+      localStorage.removeItem('streamflix_token');
+      return apiFetch('/auth/logout', { method: 'POST' });
+  },
 };
 
-// ── TMDB Proxy (requires API key in PHP backend) ──────────────────
+// ── Admin ─────────────────────────────────────────────────────────
+export const adminApi = {
+  getUsers: () => apiFetch('/admin/users'),
+  addMovie: (movieData) => apiFetch('/admin/movies', { method: 'POST', body: JSON.stringify(movieData) }),
+};
+
 export const tmdbApi = {
-  /** Get popular movies from TMDB */
   popular: (page = 1) => apiFetch(`/tmdb?path=popular&page=${page}`),
-
-  /** Search TMDB */
   search: (query) => apiFetch(`/tmdb?q=${encodeURIComponent(query)}`),
-
-  /** Get trending movies */
   trending: () => apiFetch('/tmdb?path=trending'),
-
-  /** Get movie details from TMDB */
   movie: (id) => apiFetch(`/tmdb/${id}`),
 };
 
-// ── Health check ──────────────────────────────────────────────────
 export const healthApi = {
   check: () => apiFetch('/health'),
 };

@@ -5,6 +5,8 @@ import {
   Maximize, Minimize, Server, X, Star, Clock, ChevronRight,
 } from 'lucide-react';
 import { tmdb, formatRating, getTrailerKey } from '../services/tmdb';
+import { historyApi } from '../services/api';
+import { useApp } from '../context/AppContext';
 
 // ── All Streaming Servers ─────────────────────────────────────────────────────
 const SERVERS = [
@@ -23,6 +25,7 @@ const SERVERS = [
 export default function WatchPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useApp();
   const containerRef = useRef(null);
   const hideTimer = useRef(null);
   const iframeRef = useRef(null);
@@ -46,10 +49,14 @@ export default function WatchPage() {
     setTriedServers(new Set([0]));
     setShowPanel(false);
     tmdb.details(id)
-      .then((data) => { setMovie(data); setTrailerKey(getTrailerKey(data.videos)); })
+      .then((data) => { 
+          setMovie(data); 
+          setTrailerKey(getTrailerKey(data.videos));
+          if (user) historyApi.add(id).catch(console.error);
+      })
       .catch(() => setMovie(null))
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, user]);
 
   // ── HUD auto-hide — ONLY hides when panel is closed ─────────────────────────
   const resetHideTimer = useCallback(() => {

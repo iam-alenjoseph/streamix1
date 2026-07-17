@@ -9,9 +9,9 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     proxy: {
-      // Proxy /streamflix/api/* requests to XAMPP Apache during dev
+      // Proxy /streamflix/api/* requests to Express backend during dev
       '/streamflix/api': {
-        target: 'http://localhost:80',
+        target: 'http://localhost:3000',
         changeOrigin: true,
       },
     },

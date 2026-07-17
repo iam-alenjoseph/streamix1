@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, Search, ChevronDown, X, Bookmark, Home, Tv, Film, TrendingUp } from 'lucide-react';
+import { Bell, Search, ChevronDown, X, Bookmark, Home, Tv, Film, TrendingUp, User as UserIcon } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { tmdb, getPoster } from '../services/tmdb';
 
-const NAV_LINKS = [
+const BASE_NAV_LINKS = [
   { label: 'Home', icon: Home, path: '/' },
   { label: 'Movies', icon: Film, path: '/search?type=movie' },
   { label: 'TV Shows', icon: Tv, path: '/search?type=tv' },
@@ -14,6 +14,7 @@ const NAV_LINKS = [
 export default function Navbar() {
   const navigate = useNavigate();
   const {
+    user, logout,
     isSearchOpen, setIsSearchOpen,
     searchQuery, setSearchQuery,
     searchResults, setSearchResults,
@@ -26,6 +27,15 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const searchRef = useRef(null);
   const debounceRef = useRef(null);
+
+  const navLinks = [...BASE_NAV_LINKS];
+  if (user) {
+      navLinks.push({ label: 'My List', icon: Bookmark, path: '/mylist' });
+      navLinks.push({ label: 'History', icon: Tv, path: '/history' });
+      if (user.role === 'admin') {
+          navLinks.push({ label: 'Admin', icon: UserIcon, path: '/admin' });
+      }
+  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
@@ -74,6 +84,12 @@ export default function Navbar() {
     }
   };
 
+  const handleLogout = async () => {
+      await logout();
+      setProfileOpen(false);
+      navigate('/');
+  };
+
   return (
     <>
       <nav
@@ -86,7 +102,7 @@ export default function Navbar() {
           <div className="streamix-logo" onClick={() => navigate('/')}>Streamix</div>
 
           <ul className="hidden lg:flex items-center gap-5 text-sm">
-            {NAV_LINKS.map(({ label, path }) => (
+            {navLinks.map(({ label, path }) => (
               <li
                 key={label}
                 onClick={() => navigate(path)}
@@ -140,50 +156,55 @@ export default function Navbar() {
           )}
 
           {/* My List badge */}
-          <button
-            onClick={() => navigate('/search?type=mylist')}
-            className="hidden md:flex items-center gap-1 text-white/70 hover:text-white transition-colors relative"
-          >
-            <Bookmark size={18} />
-            {myList.length > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-[#E50914] rounded-full text-[9px] font-bold flex items-center justify-center">
-                {myList.length}
-              </span>
-            )}
-          </button>
+          {user && (
+            <button
+              onClick={() => navigate('/mylist')}
+              className="hidden md:flex items-center gap-1 text-white/70 hover:text-white transition-colors relative"
+            >
+              <Bookmark size={18} />
+              {myList.length > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-[#E50914] rounded-full text-[9px] font-bold flex items-center justify-center">
+                  {myList.length}
+                </span>
+              )}
+            </button>
+          )}
 
           {/* Profile */}
           <div className="relative">
-            <button
-              id="navbar-profile-btn"
-              onClick={() => setProfileOpen((v) => !v)}
-              className="flex items-center gap-1 group"
-            >
-              <div className="w-8 h-8 rounded bg-[#E50914] flex items-center justify-center text-white font-bold text-sm">
-                G
-              </div>
-              <ChevronDown
-                size={13}
-                className={`text-white transition-transform ${profileOpen ? 'rotate-180' : ''}`}
-              />
-            </button>
+            {user ? (
+                <button
+                id="navbar-profile-btn"
+                onClick={() => setProfileOpen((v) => !v)}
+                className="flex items-center gap-1 group"
+                >
+                <div className="w-8 h-8 rounded bg-[#E50914] flex items-center justify-center text-white font-bold text-sm">
+                    {user.name[0].toUpperCase()}
+                </div>
+                <ChevronDown
+                    size={13}
+                    className={`text-white transition-transform ${profileOpen ? 'rotate-180' : ''}`}
+                />
+                </button>
+            ) : (
+                <button
+                    onClick={() => navigate('/login')}
+                    className="bg-[#E50914] text-white px-4 py-1.5 rounded text-sm font-semibold hover:bg-[#f6121d] transition"
+                >
+                    Sign In
+                </button>
+            )}
 
-            {profileOpen && (
+            {profileOpen && user && (
               <div className="absolute right-0 top-11 w-52 glass rounded-lg shadow-2xl py-2 animate-fade-in">
-                {['Guest', 'Add Profile'].map((name) => (
-                  <div
-                    key={name}
-                    className="flex items-center gap-3 px-4 py-2.5 hover:bg-white/10 cursor-pointer transition-colors"
-                  >
+                <div className="flex items-center gap-3 px-4 py-2.5">
                     <div className="w-7 h-7 rounded bg-[#E50914] flex items-center justify-center text-white font-bold text-xs">
-                      {name[0]}
+                    {user.name[0].toUpperCase()}
                     </div>
-                    <span className="text-sm text-white">{name}</span>
-                  </div>
-                ))}
+                    <span className="text-sm text-white font-semibold">{user.name}</span>
+                </div>
                 <div className="border-t border-white/10 mt-1 pt-1">
-                  <div className="px-4 py-2.5 hover:bg-white/10 cursor-pointer text-sm text-white/60">Settings</div>
-                  <div className="px-4 py-2.5 hover:bg-white/10 cursor-pointer text-sm text-[#E50914] font-medium">Sign Out</div>
+                  <div onClick={handleLogout} className="px-4 py-2.5 hover:bg-white/10 cursor-pointer text-sm text-[#E50914] font-medium">Sign Out</div>
                 </div>
               </div>
             )}
@@ -194,7 +215,7 @@ export default function Navbar() {
       {/* Mobile menu */}
       {mobileMenuOpen && (
         <div className="fixed top-14 left-0 right-0 z-50 glass py-1 animate-fade-in lg:hidden shadow-xl">
-          {NAV_LINKS.map(({ label, path, icon: Icon }) => (
+          {navLinks.map(({ label, path, icon: Icon }) => (
             <div
               key={label}
               onClick={() => { navigate(path); setMobileMenuOpen(false); }}

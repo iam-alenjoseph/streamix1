@@ -5,6 +5,11 @@ import HomePage from './pages/HomePage';
 import MoviePage from './pages/MoviePage';
 import WatchPage from './pages/WatchPage';
 import SearchPage from './pages/SearchPage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import MyListPage from './pages/MyListPage';
+import HistoryPage from './pages/HistoryPage';
+import AdminDashboard from './pages/AdminDashboard';
 
 function GlobalLoader() {
   const [loading, setLoading] = useState(true);
@@ -38,6 +43,11 @@ export default function App() {
         <Route path="/movie/:id" element={<MoviePage />} />
         <Route path="/watch/:id" element={<WatchPage />} />
         <Route path="/search" element={<SearchPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/mylist" element={<MyListPage />} />
+        <Route path="/history" element={<HistoryPage />} />
+        <Route path="/admin" element={<AdminDashboard />} />
       </Routes>
     </AppProvider>
   );
