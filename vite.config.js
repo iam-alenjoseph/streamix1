@@ -4,8 +4,8 @@ import react from '@vitejs/plugin-react'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  // Base path for GitHub Pages (https://iam-alenjoseph.github.io/streamix2/)
-  base: process.env.VITE_BASE || '/streamix2/',
+  // Use '/' on Vercel, '/streamix2/' on GitHub Pages
+  base: process.env.VERCEL ? '/' : (process.env.VITE_BASE || '/streamix2/'),
   server: {
     host: '0.0.0.0',
     proxy: {

@@ -17,9 +17,12 @@ const setStorage = (key, data) => {
 };
 
 // ── Padam Catalog & Multi-Server API ──────────────────────────────────────
-// Talks to Express/Vercel server (VITE_API_BASE or /api/padam) when available,
-// and seamlessly falls back to CORS-enabled APIs (TMDB, VidSrc index, Archive.org).
-const API_BASE = (import.meta.env.VITE_API_BASE || '/api/padam').replace(/\/+$/, '');
+// Talks to local proxy in dev, same-origin /api/padam on Vercel, and Vercel API on GitHub Pages.
+const DEFAULT_API_BASE =
+  import.meta.env.DEV || (typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app'))
+    ? '/api/padam'
+    : 'https://streamixcom.vercel.app/api/padam';
+const API_BASE = (import.meta.env.VITE_API_BASE || DEFAULT_API_BASE).replace(/\/+$/, '');
 const TMDB_KEY = import.meta.env.VITE_TMDB_API_KEY || '8265bd1679663a7ea12ac168da84d2e8';
 const TMDB_BASE = 'https://api.tmdb.org/3';
 
@@ -29,7 +32,7 @@ async function checkBackend() {
   if (backendAvailable !== null) return backendAvailable;
   try {
     const c = new AbortController();
-    setTimeout(() => c.abort(), 1500);
+    setTimeout(() => c.abort(), 4000);
     const res = await fetch(`${API_BASE}/health`, { signal: c.signal });
     const ct = res.headers.get('content-type') || '';
     if (res.ok && ct.includes('application/json')) {

@@ -4,7 +4,9 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const CACHE_FILE = path.join(__dirname, '..', '..', 'storage', 'availability_cache.json');
+const CACHE_FILE = process.env.VERCEL
+  ? '/tmp/availability_cache.json'
+  : path.join(__dirname, '..', '..', 'storage', 'availability_cache.json');
 
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
