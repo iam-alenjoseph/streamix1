@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Mic, MicOff, Video, VideoOff } from 'lucide-react';
+import { Mic, MicOff, Video, VideoOff, Maximize2, Minimize2, PhoneOff } from 'lucide-react';
 
 function VideoBox({ stream, isLocal, name, isEnabled, muted }) {
   const videoRef = useRef(null);
@@ -22,22 +22,25 @@ function VideoBox({ stream, isLocal, name, isEnabled, muted }) {
         />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center bg-zinc-900">
-          <div className="w-12 h-12 rounded-full bg-zinc-800 flex items-center justify-center text-white/50 font-bold text-lg">
+          <div className="w-11 h-11 rounded-full bg-zinc-800 flex items-center justify-center text-white/50 font-bold text-base">
             {name?.[0]?.toUpperCase() || '?'}
           </div>
         </div>
       )}
-      
+
       {/* Name tag */}
-      <div className="absolute bottom-2 left-2 bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded text-[10px] font-medium text-white flex items-center gap-1.5">
-        {name} {isLocal && '(You)'}
-        {!isEnabled && <VideoOff size={10} className="text-red-500" />}
+      <div className="absolute bottom-2 left-2 bg-black/65 backdrop-blur-sm px-2 py-0.5 rounded text-[10px] font-medium text-white flex items-center gap-1.5 max-w-[85%] truncate">
+        <span className="truncate">
+          {name} {isLocal && '(You)'}
+        </span>
+        {!isEnabled && <VideoOff size={10} className="text-red-400 shrink-0" />}
       </div>
     </div>
   );
 }
 
 export default function VideoCall({
+  myPeerId,
   localUser,
   participants,
   localStream,
@@ -46,57 +49,102 @@ export default function VideoCall({
   cameraEnabled,
   toggleMic,
   toggleCamera,
-  mediaError
+  mediaError,
+  callSize = 'normal',
+  onCycleSize,
+  onCloseCall,
 }) {
-  const otherParticipants = Object.values(participants).filter(p => p.id !== localUser.id);
-  
+  // Always filter and look up remote streams by peerId (never colliding user.id)
+  const otherParticipants = Object.values(participants).filter(
+    (p) => (p.peerId ? p.peerId !== myPeerId : p.id !== localUser.id)
+  );
+
   const totalBoxes = 1 + otherParticipants.length;
-  let gridClass = "grid-cols-1";
-  if (totalBoxes === 2) gridClass = "grid-cols-2";
-  else if (totalBoxes >= 3) gridClass = "grid-cols-2 grid-rows-2";
+  let gridClass = 'grid-cols-1';
+  if (totalBoxes === 2) gridClass = 'grid-cols-2';
+  else if (totalBoxes >= 3) gridClass = 'grid-cols-2 grid-rows-2';
+
+  const sizeLabel =
+    callSize === 'compact' ? 'Small' : callSize === 'large' ? 'Large' : 'Normal';
 
   return (
     <div className="absolute inset-0 flex flex-col">
+      {/* Top Call Bar: Size label + Resize + Close Call */}
+      <div className="absolute top-2 right-2 z-20 flex items-center gap-1.5">
+        {onCycleSize && (
+          <button
+            onClick={onCycleSize}
+            title={`Resize video call (${sizeLabel})`}
+            className="h-7 px-2 rounded-full bg-black/65 hover:bg-black/85 border border-white/15 text-white/85 hover:text-white flex items-center gap-1 text-[10px] font-semibold backdrop-blur transition-colors"
+          >
+            {callSize === 'large' ? <Minimize2 size={11} /> : <Maximize2 size={11} />}
+            <span className="hidden sm:inline">{sizeLabel}</span>
+          </button>
+        )}
+        {onCloseCall && (
+          <button
+            onClick={onCloseCall}
+            title="Close video & audio call"
+            className="w-7 h-7 rounded-full bg-[#E50914]/90 hover:bg-[#E50914] text-white flex items-center justify-center shadow-lg transition-colors"
+          >
+            <PhoneOff size={12} />
+          </button>
+        )}
+      </div>
+
       {/* Video Grid */}
       <div className={`flex-1 grid ${gridClass} gap-0.5 bg-black`}>
-        {/* Local Video */}
-        <VideoBox 
-          stream={localStream} 
-          isLocal={true} 
-          name={localUser.name} 
-          isEnabled={cameraEnabled} 
+        <VideoBox
+          stream={localStream}
+          isLocal={true}
+          name={localUser.name}
+          isEnabled={cameraEnabled}
         />
-        
-        {/* Remote Videos */}
-        {otherParticipants.map(p => (
-          <VideoBox 
-            key={p.id}
-            stream={remoteStreams[p.id]} 
-            isLocal={false} 
-            name={p.name} 
-            isEnabled={!!remoteStreams[p.id]}
-          />
-        ))}
+
+        {otherParticipants.map((p) => {
+          const streamKey = p.peerId || p.id;
+          const remoteStream = remoteStreams[streamKey];
+          const hasVideoTrack = Boolean(remoteStream?.getVideoTracks?.().length);
+          return (
+            <VideoBox
+              key={streamKey}
+              stream={remoteStream}
+              isLocal={false}
+              name={p.name}
+              isEnabled={Boolean(remoteStream && hasVideoTrack)}
+            />
+          );
+        })}
       </div>
 
       {/* Controls Overlay */}
-      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-2">
-        <button 
+      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+        <button
           onClick={toggleMic}
-          className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors shadow-lg ${micEnabled ? 'bg-white/20 hover:bg-white/30 text-white backdrop-blur' : 'bg-[#E50914] text-white'}`}
+          title={micEnabled ? 'Mute microphone' : 'Unmute microphone'}
+          className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors shadow-lg ${
+            micEnabled
+              ? 'bg-white/20 hover:bg-white/30 text-white backdrop-blur'
+              : 'bg-[#E50914] text-white'
+          }`}
         >
           {micEnabled ? <Mic size={16} /> : <MicOff size={16} />}
         </button>
-        <button 
+        <button
           onClick={toggleCamera}
-          className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors shadow-lg ${cameraEnabled ? 'bg-white/20 hover:bg-white/30 text-white backdrop-blur' : 'bg-[#E50914] text-white'}`}
+          title={cameraEnabled ? 'Turn off camera' : 'Turn on camera'}
+          className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors shadow-lg ${
+            cameraEnabled
+              ? 'bg-white/20 hover:bg-white/30 text-white backdrop-blur'
+              : 'bg-[#E50914] text-white'
+          }`}
         >
           {cameraEnabled ? <Video size={16} /> : <VideoOff size={16} />}
         </button>
       </div>
 
       {mediaError && (
-        <div className="absolute top-2 left-1/2 -translate-x-1/2 bg-red-500/80 backdrop-blur text-white text-[10px] px-2 py-1 rounded">
+        <div className="absolute top-2 left-2 z-20 bg-black/75 border border-red-500/40 backdrop-blur text-white text-[10px] px-2 py-1 rounded max-w-[65%] truncate">
           {mediaError}
         </div>
       )}

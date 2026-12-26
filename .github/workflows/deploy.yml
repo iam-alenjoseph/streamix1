@@ -40,6 +40,9 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
+        env:
+          VITE_API_BASE: ${{ vars.VITE_API_BASE }}
+          VITE_TMDB_API_KEY: ${{ secrets.VITE_TMDB_API_KEY }}
       - name: Copy index.html to 404.html (Vite routing support on Pages)
         run: cp dist/index.html dist/404.html
       - name: Setup Pages

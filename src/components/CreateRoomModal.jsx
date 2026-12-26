@@ -25,7 +25,7 @@ export default function CreateRoomModal({ isOpen, onClose, movie }) {
   };
 
   const handleCopy = () => {
-    const link = `${window.location.origin}/room/${createdRoomId}`;
+    const link = `${window.location.origin}${window.location.pathname}#/room/${createdRoomId}`;
     navigator.clipboard.writeText(link);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -69,14 +69,16 @@ export default function CreateRoomModal({ isOpen, onClose, movie }) {
               <>
                 <div className="flex gap-4 mb-6">
                   <img
-                    src={`https://image.tmdb.org/t/p/w154${movie?.poster_path}`}
-                    alt={movie?.title}
+                    src={movie?.custom_poster || `https://image.tmdb.org/t/p/w154${movie?.poster_path}`}
+                    alt={movie?.title || movie?.name}
                     className="w-20 rounded shadow-lg object-cover"
                   />
                   <div>
-                    <p className="text-white/50 text-xs font-semibold uppercase tracking-wider mb-1">Selected Movie</p>
-                    <p className="text-white font-bold text-lg leading-tight">{movie?.title}</p>
-                    <p className="text-white/50 text-sm mt-1">{movie?.release_date?.slice(0, 4)}</p>
+                    <p className="text-white/50 text-xs font-semibold uppercase tracking-wider mb-1">
+                      Selected {movie?.media_type === 'tv' ? 'Series' : 'Movie'}
+                    </p>
+                    <p className="text-white font-bold text-lg leading-tight">{movie?.title || movie?.name}</p>
+                    <p className="text-white/50 text-sm mt-1">{(movie?.release_date || movie?.first_air_date)?.slice(0, 4)}</p>
                   </div>
                 </div>
 

@@ -34,6 +34,11 @@ router.get('/tv/:id/servers', getTvServers);
 
 app.use('/api/padam', router);
 
-app.listen(PORT, () => {
-  console.log(`Padam API running on http://localhost:${PORT}/api/padam`);
-});
+// Only bind a port when running locally (Vercel invokes the exported app)
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Padam API running on http://localhost:${PORT}/api/padam`);
+  });
+}
+
+export default app;

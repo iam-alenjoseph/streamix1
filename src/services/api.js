@@ -17,9 +17,9 @@ const setStorage = (key, data) => {
 };
 
 // ── Padam Catalog & Multi-Server API ──────────────────────────────────────
-// Talks to Express server (/api/padam) when available, and seamlessly falls
-// back to CORS-enabled APIs (TMDB, VidSrc index, Archive.org) on static hosts.
-const API_BASE = '/api/padam';
+// Talks to Express/Vercel server (VITE_API_BASE or /api/padam) when available,
+// and seamlessly falls back to CORS-enabled APIs (TMDB, VidSrc index, Archive.org).
+const API_BASE = (import.meta.env.VITE_API_BASE || '/api/padam').replace(/\/+$/, '');
 const TMDB_KEY = import.meta.env.VITE_TMDB_API_KEY || '8265bd1679663a7ea12ac168da84d2e8';
 const TMDB_BASE = 'https://api.tmdb.org/3';
 
@@ -550,12 +550,14 @@ export const authApi = {
     return { success: true, data: user };
   },
   login: async (email) => {
-    const user = { id: '1', email, name: email.split('@')[0], role: 'user' };
+    const existing = JSON.parse(localStorage.getItem('streamix_user'));
+    const id = existing?.email === email && existing?.id ? existing.id : crypto.randomUUID();
+    const user = { id, email, name: email.split('@')[0], role: 'user' };
     localStorage.setItem('streamix_user', JSON.stringify(user));
     return { success: true, data: user };
   },
   register: async (name, email) => {
-    const user = { id: '1', email, name, role: 'user' };
+    const user = { id: crypto.randomUUID(), email, name, role: 'user' };
     localStorage.setItem('streamix_user', JSON.stringify(user));
     return { success: true, data: user };
   },

@@ -10,8 +10,9 @@ export default function WatchTogetherInfoPage() {
 
   const handleJoin = (e) => {
     e.preventDefault();
-    if (joinCode.trim()) {
-      navigate(`/room/${joinCode.trim()}`);
+    const cleaned = joinCode.trim().toUpperCase();
+    if (cleaned) {
+      navigate(`/room/${cleaned}`);
     }
   };
 
